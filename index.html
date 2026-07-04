@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <title>Калькулятор лицензий iiko</title>
+  <style>
+    :root{--bg:#0b1020;--card:#121a2c;--card2:#0f172a;--text:#eef2ff;--muted:#9aa7bd;--line:#263247;--accent:#f59e0b;--green:#22c55e}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#1e293b 0,#0b1020 45%,#050816 100%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:14px}.app{max-width:720px;margin:auto}.head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin:4px 0 14px}.head h1{font-size:23px;line-height:1.05;margin:0 0 5px}.head p{font-size:13px;color:var(--muted);margin:0}.pill{font-size:12px;color:#111827;background:var(--accent);border-radius:999px;padding:6px 9px;font-weight:700;white-space:nowrap}.card{background:rgba(18,26,44,.94);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}label{display:block;color:#cbd5e1;font-size:13px;margin:0 0 6px}select,input{width:100%;background:#050816;color:var(--text);border:1px solid #334155;border-radius:14px;padding:13px;font-size:16px}input{font-size:22px;font-weight:800}.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}button{border:0;border-radius:14px;padding:13px;font-weight:800;font-size:15px;cursor:pointer}.primary{background:var(--accent);color:#111827}.secondary{background:#23314a;color:var(--text)}.result{display:grid;gap:9px}.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px solid var(--line);padding:9px 0}.row span{color:var(--muted);font-size:14px}.row b{font-size:20px;text-align:right}.big{padding:12px;border:1px solid #14532d;background:rgba(20,83,45,.35);border-radius:16px}.big span{color:#bbf7d0}.big b{color:#86efac;font-size:28px}.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tier{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:12px;color:var(--muted)}.tier.active{border-color:var(--accent);color:var(--text);box-shadow:0 0 0 1px var(--accent) inset}.tier b{display:block;color:var(--text);font-size:15px}.note{font-size:12px;color:var(--muted);line-height:1.35;margin-top:8px}.ok{color:var(--green)}@media(max-width:560px){body{padding:10px}.btns{grid-template-columns:1fr 1fr}.tiers{grid-template-columns:repeat(2,1fr)}.head{display:block}.pill{display:inline-block;margin-top:8px}.row b{font-size:18px}.big b{font-size:26px}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="head">
+      <div><h1>Калькулятор лицензий iiko</h1><p>Выбери тариф и количество — получишь цену за 1 лицензию и итог.</p></div>
+      <div class="pill">веб-приложение</div>
+    </div>
+
+    <section class="card">
+      <label for="tariff">Тариф</label>
+      <select id="tariff"></select>
+      <div style="height:12px"></div>
+      <label for="qty">Количество лицензий</label>
+      <input id="qty" type="number" min="1" step="1" placeholder="Укажи кол-во лицензий" inputmode="numeric">
+      <div class="btns"><button class="secondary" id="minus">− 1</button><button class="secondary" id="plus">+ 1</button></div>
+    </section>
+
+    <section class="card result">
+      <div class="row"><span>Базовая цена за 1 лиц.</span><b id="base">—</b></div>
+      <div class="row"><span>Скидка за объём</span><b id="discount">—</b></div>
+      <div class="row big"><span>Цена за 1 лиц. со скидкой</span><b id="unit">—</b></div>
+      <div class="row"><span>Итого за количество</span><b id="total">—</b></div>
+      <button class="primary" id="copy">Скопировать расчёт</button>
+      <div class="note" id="note"></div>
+    </section>
+
+    <section class="card">
+      <label>Шкала скидок</label>
+      <div class="tiers" id="tiers"></div>
+      <div class="note">Скидка применяется к цене тарифа за одну лицензию, затем умножается на количество.</div>
+    </section>
+  </main>
+<script>
+const tariffs=[['iikoCloud Start — ежемесячно',4600],['iikoCloud Pro — ежемесячно',8600],['iikoCloud Enterprise — ежемесячно',10600],['iikoCloud Start — предоплата за год',4000],['iikoCloud Pro — предоплата за год',8000],['iikoCloud Enterprise — предоплата за год',9900],['iikoCloud+ Start — ежемесячно',8000],['iikoCloud+ Pro — ежемесячно',12500],['iikoCloud+ Enterprise — ежемесячно',14900],['iikoCloud+ Start — предоплата за год',6800],['iikoCloud+ Pro — предоплата за год',11400],['iikoCloud+ Enterprise — предоплата за год',13800],['iikoKiosk Lite — Pro/Enterprise',7600],['iikoKiosk Lite+ — Pro/Enterprise',9200],['iikoKiosk — Pro/Enterprise',16200],['iikoKiosk+ — Pro/Enterprise',18900]];
+const discountTiers=[{min:1,label:'1',discount:0},{min:2,label:'2',discount:.225},{min:3,label:'3–49',discount:.35},{min:50,label:'50–99',discount:.375},{min:100,label:'100–199',discount:.42},{min:200,label:'200+',discount:.45}];
+const tariffEl=document.getElementById('tariff'),qtyEl=document.getElementById('qty'),tierBox=document.getElementById('tiers');
+const fmt=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(Math.round(n));
+const pct=n=>(n*100).toLocaleString('ru-RU',{maximumFractionDigits:1})+'%';
+tariffs.forEach(([name,price],i)=>tariffEl.add(new Option(`${name} — ${fmt(price)}`,i)));
+discountTiers.forEach(t=>{const d=document.createElement('div');d.className='tier';d.dataset.min=t.min;d.innerHTML=`<b>${t.label}</b>${pct(t.discount)}`;tierBox.appendChild(d)});
+function getDiscount(q){let picked=discountTiers[0];for(const t of discountTiers)if(q>=t.min)picked=t;return picked}
+function calc(){if(qtyEl.value===''){document.getElementById('base').textContent='—';document.getElementById('discount').textContent='—';document.getElementById('unit').textContent='—';document.getElementById('total').textContent='—';document.getElementById('note').textContent='Введи количество лицензий';document.querySelectorAll('.tier').forEach(el=>el.classList.remove('active'));return}const q=Math.max(1,Math.floor(Number(qtyEl.value)||1));const[name,base]=tariffs[Number(tariffEl.value)];const tier=getDiscount(q),unit=base*(1-tier.discount),total=unit*q;document.getElementById('base').textContent=fmt(base);document.getElementById('discount').textContent=pct(tier.discount);document.getElementById('unit').textContent=fmt(unit);document.getElementById('total').textContent=fmt(total);document.getElementById('note').innerHTML=`<span class="ok">${q} лицензий</span> × ${fmt(unit)} = ${fmt(total)}<br>${name}`;document.querySelectorAll('.tier').forEach(el=>el.classList.toggle('active',Number(el.dataset.min)===tier.min))}
+document.getElementById('minus').onclick=()=>{qtyEl.value=Math.max(1,Number(qtyEl.value||1)-1);calc()};document.getElementById('plus').onclick=()=>{qtyEl.value=Number(qtyEl.value||1)+1;calc()};tariffEl.onchange=calc;qtyEl.oninput=calc;
+document.getElementById('copy').onclick=async()=>{const text=`${tariffs[Number(tariffEl.value)][0]}\nКоличество: ${qtyEl.value}\nСкидка: ${document.getElementById('discount').textContent}\nЦена за 1: ${document.getElementById('unit').textContent}\nИтого: ${document.getElementById('total').textContent}`;try{await navigator.clipboard.writeText(text);document.getElementById('copy').textContent='Скопировано'}catch{document.getElementById('copy').textContent='Расчёт готов'}setTimeout(()=>document.getElementById('copy').textContent='Скопировать расчёт',1400)};
+calc();
+</script>
+</body>
+</html>
